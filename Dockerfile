@@ -46,7 +46,7 @@ RUN npm run build
 # ============================================================
 # Stage 3 — Production runtime
 # ============================================================
-FROM php:8.3-fpm-alpine
+FROM php:8.4-fpm-alpine
 
 # Runtime system packages and PHP extensions
 RUN apk add --no-cache bash nginx supervisor libpq libzip icu-libs \
