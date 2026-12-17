@@ -1,0 +1,242 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.vue';
+@source '../js/**/*.ts';
+
+:root {
+    --surface-canvas: #F5F4F0;
+    --surface-elevated: #ECEAE3;
+    --surface-overlay: #E3E0D6;
+    --ink-primary: #161614;
+    --ink-secondary: #575650;
+    --border-hairline: rgba(22, 22, 20, 0.12);
+    --border-strong: rgba(22, 22, 20, 0.24);
+    --accent-signal: #F05A28;
+    --accent-ink: #B83B14;
+    color-scheme: light;
+}
+
+.dark {
+    --surface-canvas: #111110;
+    --surface-elevated: #191917;
+    --surface-overlay: #232320;
+    --ink-primary: #ECEBE6;
+    --ink-secondary: #9A9890;
+    --border-hairline: rgba(236, 235, 230, 0.12);
+    --border-strong: rgba(236, 235, 230, 0.24);
+    --accent-signal: #F05A28;
+    --accent-ink: #FF7A4D;
+    color-scheme: dark;
+}
+
+@theme {
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-canvas: var(--surface-canvas);
+    --color-surface: var(--surface-elevated);
+    --color-surface-overlay: var(--surface-overlay);
+    --color-ink: var(--ink-primary);
+    --color-ink-muted: var(--ink-secondary);
+    --color-hairline: var(--border-hairline);
+    --color-hairline-strong: var(--border-strong);
+    --color-signal: var(--accent-signal);
+    --color-accent-ink: var(--accent-ink);
+}
+
+@layer base {
+    html {
+        background-color: var(--surface-canvas);
+        color: var(--ink-primary);
+        scroll-behavior: smooth;
+        overflow-x: clip;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--surface-canvas);
+        color: var(--ink-primary);
+        overflow-x: clip;
+        transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    a,
+    button {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+        font-family: var(--font-display);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent-signal);
+        outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .reveal-up {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+            opacity 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+            transform 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+        will-change: opacity, transform;
+    }
+
+    .reveal-up.is-revealed {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .reveal-line-wrap {
+        display: block;
+        overflow: hidden;
+    }
+
+    .reveal-line {
+        display: block;
+        transform: translateY(108%);
+        opacity: 0;
+        transition:
+            transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+            opacity 420ms ease var(--reveal-delay, 0ms);
+        will-change: transform, opacity;
+    }
+
+    .is-revealed .reveal-line,
+    .reveal-line.is-revealed {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .reveal-rule {
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    }
+
+    .reveal-rule.is-revealed {
+        transform: scaleX(1);
+    }
+
+    .btn-monograph {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+            border-color 240ms ease,
+            color 240ms ease,
+            transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-monograph::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: var(--accent-signal);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-monograph:hover::after,
+    .btn-monograph:focus-visible::after {
+        transform: scaleX(1);
+    }
+
+    .btn-monograph-primary:hover,
+    .btn-monograph-primary:focus-visible {
+        color: #fff;
+        border-color: var(--accent-signal);
+    }
+
+    .btn-monograph-secondary::after {
+        background-color: var(--surface-overlay);
+    }
+
+    .btn-monograph-secondary:hover,
+    .btn-monograph-secondary:focus-visible {
+        border-color: var(--accent-signal);
+    }
+
+    .pointer-spotlight {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pointer-spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(
+            340px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+            rgba(240, 90, 40, 0.075),
+            transparent 70%
+        );
+        transition: opacity 280ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .pointer-spotlight:hover::before {
+            opacity: 1;
+        }
+    }
+
+    .pointer-spotlight.is-touch-glow::before {
+        opacity: 1;
+        background: radial-gradient(
+            260px circle at var(--glow-x, 50%) var(--glow-y, 50%),
+            rgba(240, 90, 40, 0.14),
+            transparent 72%
+        );
+    }
+
+    @media (hover: none) {
+        .btn-monograph:active {
+            transform: scale(0.985);
+            border-color: var(--accent-signal);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .reveal-up,
+        .reveal-line,
+        .reveal-rule {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+
+        .btn-monograph::after {
+            transition: none !important;
+        }
+    }
+}
