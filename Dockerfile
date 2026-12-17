@@ -27,7 +27,7 @@ WORKDIR /var/www/html
 COPY . .
 
 # Install PHP dependencies (production only)
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+RUN COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction
 
 # Install Node dependencies and build frontend assets
 RUN npm ci && npm run build && rm -rf node_modules
