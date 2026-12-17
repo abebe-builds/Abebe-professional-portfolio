@@ -20,3 +20,4 @@ Homestead.*
 phpunit.xml
 .phpunit.*
 .phpactor.json
+database/database.sqlite

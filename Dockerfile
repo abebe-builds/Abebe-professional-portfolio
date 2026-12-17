@@ -1,12 +1,54 @@
+# ============================================================
+# Stage 1 — PHP dependency installer
+# ============================================================
+FROM composer:2 AS composer-build
+
+WORKDIR /app
+
+# Copy only what Composer needs first (better layer caching)
+COPY composer.json composer.lock ./
+
+# Install PHP deps — no scripts, no dev packages
+RUN COMPOSER_MEMORY_LIMIT=-1 composer install \
+    --no-dev \
+    --no-scripts \
+    --no-autoloader \
+    --no-interaction \
+    --prefer-dist
+
+# Copy the rest of the app and generate optimised autoloader
+COPY . .
+RUN COMPOSER_MEMORY_LIMIT=-1 composer dump-autoload --optimize --no-interaction
+
+# ============================================================
+# Stage 2 — Node / Vite asset builder
+# ============================================================
+FROM node:20-alpine AS node-build
+
+WORKDIR /app
+
+# Copy only package files first (better layer caching)
+COPY package.json package-lock.json ./
+
+RUN npm ci
+
+# Copy source needed for the build
+COPY resources ./resources
+COPY public ./public
+COPY vite.config.js tsconfig.json ./
+
+RUN npm run build
+
+# ============================================================
+# Stage 3 — Production runtime
+# ============================================================
 FROM php:8.3-fpm-alpine
 
-# System packages and PHP extensions
-RUN apk add --no-cache bash nginx supervisor nodejs npm libpq libzip icu-libs \
+# Runtime system packages and PHP extensions
+RUN apk add --no-cache bash nginx supervisor libpq libzip icu-libs \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS postgresql-dev libzip-dev icu-dev \
     && docker-php-ext-install pdo_pgsql pdo_mysql intl zip opcache \
     && apk del .build-deps
-
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # PHP production settings
 RUN cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini
@@ -26,20 +68,17 @@ WORKDIR /var/www/html
 # Copy application source
 COPY . .
 
-# Install PHP dependencies (production only, skip scripts that need .env at build time)
-RUN COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+# Copy vendor from composer stage (no need to install again)
+COPY --from=composer-build /app/vendor ./vendor
 
-# Run only the autoload dump (safe without .env) — package:discover runs at container start
-RUN composer dump-autoload --optimize --no-interaction
-
-# Install Node dependencies and build frontend assets
-RUN npm ci && npm run build && rm -rf node_modules
+# Copy compiled Vite assets from node stage
+COPY --from=node-build /app/public/build ./public/build
 
 # Fix permissions for Laravel writable directories
 RUN chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
-# Laravel production defaults (can be overridden by env vars)
+# Laravel production defaults
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 ENV LOG_CHANNEL=stderr
