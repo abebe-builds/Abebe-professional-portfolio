@@ -78,8 +78,9 @@ COPY --from=composer-build /app/vendor ./vendor
 # Copy compiled Vite assets from node stage
 COPY --from=node-build /app/public/build ./public/build
 
-# Fix permissions for Laravel writable directories
-RUN chown -R www-data:www-data storage bootstrap/cache \
+# Ensure all Laravel writable directories exist and fix permissions
+RUN mkdir -p bootstrap/cache storage/framework/views storage/framework/cache storage/framework/sessions storage/logs \
+    && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
 # Laravel production defaults
