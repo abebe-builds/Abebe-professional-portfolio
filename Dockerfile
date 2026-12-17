@@ -8,7 +8,7 @@ WORKDIR /app
 # Copy only what Composer needs first (better layer caching)
 COPY composer.json composer.lock ./
 
-# Install PHP deps — no scripts, no dev packages
+# Install PHP deps — no scripts, no dev packages, no autoloader yet
 RUN COMPOSER_MEMORY_LIMIT=-1 composer install \
     --no-dev \
     --no-scripts \
@@ -16,9 +16,13 @@ RUN COMPOSER_MEMORY_LIMIT=-1 composer install \
     --no-interaction \
     --prefer-dist
 
-# Copy the rest of the app and generate optimised autoloader
+# Copy the rest of the app
 COPY . .
-RUN COMPOSER_MEMORY_LIMIT=-1 composer dump-autoload --optimize --no-interaction
+
+# Create required directories then generate optimised autoloader
+# COMPOSER_NO_INTERACTION disables scripts that need a running Laravel app
+RUN mkdir -p bootstrap/cache storage/framework/views storage/framework/cache storage/framework/sessions \
+    && COMPOSER_MEMORY_LIMIT=-1 composer dump-autoload --optimize --no-dev --no-interaction --no-scripts
 
 # ============================================================
 # Stage 2 — Node / Vite asset builder
