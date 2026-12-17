@@ -26,8 +26,11 @@ WORKDIR /var/www/html
 # Copy application source
 COPY . .
 
-# Install PHP dependencies (production only)
-RUN COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction
+# Install PHP dependencies (production only, skip scripts that need .env at build time)
+RUN COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
+# Run only the autoload dump (safe without .env) — package:discover runs at container start
+RUN composer dump-autoload --optimize --no-interaction
 
 # Install Node dependencies and build frontend assets
 RUN npm ci && npm run build && rm -rf node_modules
