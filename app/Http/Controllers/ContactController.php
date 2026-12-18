@@ -41,7 +41,6 @@ class ContactController extends Controller
             }
         } catch (\Throwable $exception) {
             report($exception);
-            \Illuminate\Support\Facades\Log::error('Mail send failed: ' . $exception->getMessage());
             $contactMessage->update(['status' => 'mail_failed']);
         }
 
