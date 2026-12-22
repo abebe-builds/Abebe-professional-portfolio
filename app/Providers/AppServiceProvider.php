@@ -5,7 +5,6 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,13 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Force HTTPS in production — Render terminates TLS at the edge
-        // and forwards plain HTTP to the container. Without this, Laravel
-        // generates http:// asset URLs which browsers block as mixed content.
-        if (config('app.env') === 'production') {
-            URL::forceScheme('https');
-        }
-
         RateLimiter::for('contact', function (Request $request): array {
             $key = $request->ip() ?? 'unknown';
 
